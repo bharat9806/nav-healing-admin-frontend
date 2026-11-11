@@ -100,13 +100,25 @@ export default function ExpensesPage() {
         setCanExport(u.role === 'SUPER_ADMIN' || u.canExportExpenses);
       })
       .catch(() => {});
-    api.get<Company[]>('/companies').then((r) => setCompanies(r.data)).catch(() => {});
-    api.get<string[]>('/expenses/categories').then((r) => setCategories(r.data)).catch(() => {});
     refreshStats();
   }, []);
 
+  useEffect(() => {
+    if (!showForm) return;
+    let active = true;
+    api.get<Company[]>('/companies')
+      .then(({ data }) => { if (active) setCompanies(data); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [showForm]);
+
   const refreshStats = () => {
-    api.get<ExpenseStats>('/expenses/stats').then((r) => setStats(r.data)).catch(() => {});
+    api.get<ExpenseStats & { categories: string[] }>('/expenses/stats', { params: { includeCategories: true } })
+      .then(({ data }) => {
+        setStats(data);
+        setCategories(data.categories);
+      })
+      .catch(() => {});
   };
 
   const fetchData = async (toPage = page) => {
@@ -203,7 +215,6 @@ export default function ExpensesPage() {
       setEditing(null);
       fetchData(editing ? page : 1);
       refreshStats();
-      api.get<string[]>('/expenses/categories').then((r) => setCategories(r.data)).catch(() => {});
     } catch (err: any) {
       setError(err.response?.data?.message || 'Failed to save expense');
     } finally {

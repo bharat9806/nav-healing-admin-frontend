@@ -62,6 +62,8 @@ const monthLabel = (m: string) => {
   return new Date(y, mo - 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
 };
 
+const billCurrency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+
 // Leaderboard-style list — full names stay readable regardless of length.
 function RankList({ rows, unit, violet }: {
   rows: { name: string; value: number; meta: string }[];
@@ -176,6 +178,18 @@ export default function AnalyticsPage() {
           { label: 'Lead conversion', value: `${data.summary.conversionRate}%`, detail: `${data.summary.convertedLeads} converted of ${data.summary.totalLeads} leads created` },
         ].map((card) => <div className={s.summaryCard} key={card.label}><dt className={s.summaryLabel}>{card.label}</dt><dd className={s.summaryValue}>{card.value}</dd><dd className={s.summaryDetail}>{card.detail}</dd></div>)}
       </dl>
+      <section className={s.panel} aria-labelledby="average-bill-title">
+        <h3 id="average-bill-title" className={s.panelTitle}>Average Patient Bill by Month</h3>
+        <p className={s.panelSub}>Total clinic billing divided by the number of bills in each month</p>
+        <dl className={s.billGrid}>
+          {salesTimeline.map(({ month, label, revenue, sales }) => (
+            <div key={month} className={s.billMonth}>
+              <dt>{label}</dt>
+              <dd>{sales > 0 ? billCurrency.format(revenue / sales) : 'No bills'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <div className={s.grid}>
         {/* 1 · Lead status breakdown */}
         <div className={s.panel}>

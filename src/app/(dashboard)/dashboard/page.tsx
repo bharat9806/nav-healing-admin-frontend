@@ -16,6 +16,14 @@ type Stats = {
 };
 type Section<T> = { data: T | null; error: boolean };
 type Reminders = { overdue: number; dueToday: number; upcoming: number };
+type RecentLead = Pick<Lead, "id" | "name" | "status" | "createdAt"> & { itemCount: number };
+type Overview = {
+  stats: Stats;
+  leads: RecentLead[] | null;
+  reminders: Reminders | null;
+  stock: number | null;
+  orders: number | null;
+};
 type Permission =
   | "canManageProducts"
   | "canManageLeads"
@@ -93,7 +101,7 @@ const number = (value: number) => value.toLocaleString("en-IN");
 export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [stats, setStats] = useState(empty<Stats>);
-  const [leads, setLeads] = useState(empty<Lead[]>);
+  const [leads, setLeads] = useState(empty<RecentLead[]>);
   const [reminders, setReminders] = useState(empty<Reminders>);
   const [stock, setStock] = useState(empty<number>);
   const [orders, setOrders] = useState(empty<number>);
@@ -112,60 +120,25 @@ export default function DashboardPage() {
       setLoading(true);
       setFatal(false);
       try {
+        const overviewRequest = api.get<Overview>("/dashboard/overview").catch(() => null);
         const me = await fetchCurrentUser();
         if (!active) return;
         setUser(me);
         if (me.role !== "SUPER_ADMIN" && !me.canViewDashboard) return;
-        const can = (permission: Permission) =>
-          me.role === "SUPER_ADMIN" || me[permission];
-        async function get<R, T>(
-          url: string,
-          select: (data: R) => T,
-          set: (value: Section<T>) => void,
-        ) {
-          try {
-            const response = await api.get<R>(url);
-            if (active) set({ data: select(response.data), error: false });
-          } catch {
-            if (active) set({ data: null, error: true });
-          }
-        }
-        await Promise.all([
-          get("/dashboard/stats", (data: Stats) => data, setStats),
-          ...(can("canManageLeads")
-            ? [
-                get(
-                  "/leads?limit=5",
-                  (data: { data: Lead[] }) => data.data,
-                  setLeads,
-                ),
-                get(
-                  "/leads/stats",
-                  (data: { reminders: Reminders }) => data.reminders,
-                  setReminders,
-                ),
-              ]
-            : []),
-          ...(can("canManageProducts")
-            ? [
-                get(
-                  "/products?lowStock=true&limit=1",
-                  (data: { meta: { total: number } }) => data.meta.total,
-                  setStock,
-                ),
-              ]
-            : []),
-          ...(can("canManageWebsiteOrders")
-            ? [
-                get(
-                  "/website-orders?status=PENDING&limit=1",
-                  (data: { total: number }) => data.total,
-                  setOrders,
-                ),
-              ]
-            : []),
-        ]);
-        if (active) setUpdatedAt(new Date());
+
+        const overview = await overviewRequest;
+        if (!active) return;
+        const data = overview?.data;
+        const section = <T,>(value: T | null | undefined): Section<T> => ({
+          data: value ?? null,
+          error: !overview,
+        });
+        setStats(section(data?.stats));
+        setLeads(section(data?.leads));
+        setReminders(section(data?.reminders));
+        setStock(section(data?.stock));
+        setOrders(section(data?.orders));
+        if (overview) setUpdatedAt(new Date());
       } catch {
         if (active) setFatal(true);
       } finally {
@@ -434,8 +407,8 @@ export default function DashboardPage() {
                   <div className={s.leadDetails}>
                     <strong>{lead.name}</strong>
                     <span>
-                      {lead.items?.length || 0} product
-                      {lead.items?.length === 1 ? "" : "s"} ·{" "}
+                      {lead.itemCount} product
+                      {lead.itemCount === 1 ? "" : "s"} ·{" "}
                       {new Date(lead.createdAt).toLocaleDateString("en-IN", {
                         day: "numeric",
                         month: "short",
