@@ -127,7 +127,7 @@ function numberToWords(num: number): string {
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-// Draws one complete invoice onto the *current* page of `doc`. Kept separate
+// Draws one complete invoice starting on the current page of `doc`. Kept separate
 // from the save step so several invoices can share a single document (bulk
 // download) without duplicating any of the layout code.
 function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
@@ -248,14 +248,27 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
     ];
   });
 
+  const drawContinuationHeader = () => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(...GREEN_TXT);
+    doc.text(BRAND_NAME, mg, 15);
+    doc.text(`Invoice ${data.invoiceNumber} (continued)`, pageW - mg, 15, { align: 'right' });
+  };
+
   autoTable(doc, {
     startY: tableStartY,
     head: [['#', 'Item Description', 'HSN', 'Qty', 'Taxable\nValue', 'IGST\n5%', 'Total\n(Rs)']],
     body,
-    margin: { left: mg, right: mg },
+    margin: { top: 22, bottom: mg, left: mg, right: mg },
+    rowPageBreak: 'avoid',
+    showHead: 'everyPage',
+    willDrawPage: ({ pageNumber }) => {
+      if (pageNumber > 1) drawContinuationHeader();
+    },
     styles: {
       fontSize: 9,
-      cellPadding: { top: 3, bottom: 3, left: 4, right: 4 },
+      cellPadding: { top: 2, bottom: 2, left: 4, right: 4 },
       textColor: INK,
       lineColor: [225, 230, 228],
       lineWidth: 0.1,
@@ -271,7 +284,7 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
       cellPadding: { top: 3.5, bottom: 3.5, left: 4, right: 4 },
     },
     columnStyles: {
-      0: { halign: 'center', cellWidth: 10, textColor: SLATE },
+      0: { halign: 'center', cellWidth: 10, cellPadding: 1, textColor: SLATE },
       1: { halign: 'left', fontStyle: 'bold' },
       2: { halign: 'center', cellWidth: 18 },
       3: { halign: 'center', cellWidth: 14 },
@@ -293,7 +306,29 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
 
   const totLabelX = pageW - mg - 70;
   const totValX = pageW - mg;
-  const rowH = 8.5;
+  const rowH = 7.5;
+  const discount = data.discountAmount ?? 0;
+  const advance = data.advancePaid ?? 0;
+  const footY = pageH - 32;
+  const boxH = 34;
+  const wordsLineH = 4;
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8.5);
+  const words = doc.splitTextToSize(
+    `Amount in words: ${numberToWords(data.totalAmount)}. Prices are inclusive of GST.`,
+    pageW - 2 * mg,
+  ) as string[];
+
+  // Keep the closing section together, leaving clear space above the footer.
+  const totalRows = 4 + (discount > 0 ? 2 : 0) + (advance > 0 ? 2 : 0);
+  const totalsHeight = totalRows * rowH + 2; // extra space after Grand Total
+  const termsOffset = 12 + (words.length - 1) * wordsLineH;
+  const stampBottom = y + totalsHeight + termsOffset - 4 + boxH;
+  if (stampBottom > footY - 6) {
+    doc.addPage();
+    drawContinuationHeader();
+    y = 30;
+  }
 
   const totRow = (lbl: string, val: string) => {
     doc.setFont('helvetica', 'normal');
@@ -304,7 +339,6 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
     y += rowH;
   };
 
-  const discount = data.discountAmount ?? 0;
   const subtotal = data.subtotal ?? (sumTaxable + sumIgst);
 
   totRow('Taxable Value', `Rs ${money(sumTaxable)}`);
@@ -334,7 +368,6 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
   y += rowH + 2;
 
   // Partial payment: show advance already received and balance to collect
-  const advance = data.advancePaid ?? 0;
   if (advance > 0) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
@@ -355,15 +388,12 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
   doc.setFont('helvetica', 'italic');
   doc.setFontSize(8.5);
   doc.setTextColor(...SLATE);
-  doc.text(
-    `Amount in words: ${numberToWords(data.totalAmount)}. Prices are inclusive of GST.`,
-    mg, y + 2,
-  );
+  words.forEach((line, i) => doc.text(line, mg, y + 2 + i * wordsLineH));
 
   // ═════════════════════════════════════════════════════════════════════════════════
   // 5b · TERMS & CONDITIONS  +  STAMP / SIGNATURE
   // ══════════════════════════════════════════════════════════════════════════════════
-  const tcTop = Math.max(y + 12, pageH - 78);
+  const tcTop = Math.max(y + termsOffset, pageH - 78);
 
   // Left · Terms & Conditions
   doc.setFont('helvetica', 'bold');
@@ -384,7 +414,6 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
 
   // Right · Digital stamp + signature (replicates the physical rubber stamp)
   const boxW = 55;
-  const boxH = 34;
   const boxX = pageW - mg - boxW;
   const boxY = tcTop - 4;
   const boxCx = boxX + boxW / 2;
@@ -421,7 +450,6 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
   // ═══════════════════════════════════════════════════════════════════════════
   // 6 · FOOTER
   // ═══════════════════════════════════════════════════════════════════════════
-  const footY = pageH - 32;
   doc.setDrawColor(225, 230, 228);
   doc.setLineWidth(0.3);
   doc.line(mg, footY, pageW - mg, footY);
@@ -446,7 +474,7 @@ function renderInvoice(doc: jsPDF, data: OrderInvoiceData): void {
 
 const newDoc = () => new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-// Single invoice — one page, saved immediately.
+// Single invoice — saved immediately.
 export function generateOrderInvoice(data: OrderInvoiceData): void {
   const doc = newDoc();
   renderInvoice(doc, data);
@@ -454,7 +482,7 @@ export function generateOrderInvoice(data: OrderInvoiceData): void {
   doc.save(`Invoice_${safe}_${data.invoiceNumber}.pdf`);
 }
 
-// Bulk — every invoice becomes one page of a single PDF, in the order given.
+// Bulk — every invoice starts on a fresh page, in the order given.
 export function generateBulkOrderInvoices(list: OrderInvoiceData[], fileName?: string): void {
   if (list.length === 0) return;
   if (list.length === 1) { generateOrderInvoice(list[0]); return; }
