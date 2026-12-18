@@ -555,6 +555,39 @@ export default function ProductsPage() {
     fetchProducts();
   };
 
+  const [downloading, setDownloading] = useState(false);
+  const downloadProductTemplate = async () => {
+    setDownloading(true);
+    setImportError('');
+    setImportMessage('');
+    try {
+      const [categories, companies, { buildProductTemplate }] = await Promise.all([
+        api.get<CategoryOption[]>('/categories'),
+        api.get<Company[]>('/companies'),
+        import('@/lib/productTemplate'),
+      ]);
+      const buffer = await buildProductTemplate(
+        categories.data.map(c => c.name),
+        companies.data.map(c => c.name),
+      );
+      const url = URL.createObjectURL(new Blob([new Uint8Array(buffer)], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Nav-Healing-Products.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error) {
+      setImportError(error instanceof Error && error.message.startsWith('No active ')
+        ? error.message : 'Unable to load the product template. Check your connection and retry.');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const handleImportClick = () => {
     setImportError('');
     setImportMessage('');
@@ -694,7 +727,9 @@ export default function ProductsPage() {
         <div className={s.headerActions}>
           {(currentUser?.role === 'SUPER_ADMIN' || currentUser?.canManageProducts) && (
             <>
-              <a href="/templates/product-import.xlsx" download className={s.exportBtn}>Download Excel Template</a>
+              <button onClick={downloadProductTemplate} disabled={downloading} className={s.exportBtn}>
+                {downloading ? 'Loading options...' : 'Download Excel Template'}
+              </button>
               <a href="/templates/product-guide.pdf" target="_blank" rel="noopener noreferrer" className={s.exportBtn}>PDF Guide</a>
               <button onClick={handleImportClick} disabled={importing} className={s.exportBtn}>
                 {importing ? 'Reading file...' : 'Import Excel'}
