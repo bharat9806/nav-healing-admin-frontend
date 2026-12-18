@@ -555,55 +555,6 @@ export default function ProductsPage() {
     fetchProducts();
   };
 
-  const downloadSampleTemplate = async () => {
-    const XLSX = await import('xlsx');
-    // "sku" is optional — leave it blank and give a "company" (name or SKU
-    // prefix) and the SKU is auto-generated during import.
-    const rows = [
-      {
-        sku: '',
-        company: 'RUD',
-        name: 'Ashwagandha Powder',
-        description: 'Stress support herbal powder',
-        price: 499,
-        category: 'Powder',
-        subcategory: 'Herbal Support',
-        isActive: true,
-        currentStock: 80,
-        reorderLevel: 15,
-      },
-      {
-        sku: '',
-        company: 'VRI',
-        name: 'Neem Oil',
-        description: 'Cold-pressed neem oil',
-        price: 299,
-        category: 'Oil',
-        subcategory: 'Skin Care',
-        isActive: true,
-        currentStock: 24,
-        reorderLevel: 10,
-      },
-      {
-        sku: 'PRD-1003',
-        company: '',
-        name: 'Tulsi Drops',
-        description: 'Daily immunity drops',
-        price: 199,
-        category: 'Drops',
-        subcategory: 'Immunity',
-        isActive: false,
-        currentStock: 6,
-        reorderLevel: 8,
-      },
-    ];
-
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Products');
-    XLSX.writeFile(wb, 'product-import-template.xlsx');
-  };
-
   const handleImportClick = () => {
     setImportError('');
     setImportMessage('');
@@ -669,6 +620,7 @@ export default function ProductsPage() {
         companyId: row.companyId ?? undefined,
       };
       if (row.status === 'update') {
+        if (duplicateDecisions[row.rowNumber] !== 'update') return { ...base, action: 'skip' as const };
         return { ...base, action: 'update' as const, targetSku: row.sku };
       }
       if (row.status === 'duplicate') {
@@ -742,7 +694,8 @@ export default function ProductsPage() {
         <div className={s.headerActions}>
           {(currentUser?.role === 'SUPER_ADMIN' || currentUser?.canManageProducts) && (
             <>
-              <button onClick={downloadSampleTemplate} className={s.exportBtn}>Download Sample Excel</button>
+              <a href="/templates/product-import.xlsx" download className={s.exportBtn}>Download Excel Template</a>
+              <a href="/templates/product-guide.pdf" target="_blank" rel="noopener noreferrer" className={s.exportBtn}>PDF Guide</a>
               <button onClick={handleImportClick} disabled={importing} className={s.exportBtn}>
                 {importing ? 'Reading file...' : 'Import Excel'}
               </button>
@@ -1000,10 +953,10 @@ export default function ProductsPage() {
             <p className={s.importSummary}>
               {importPreview.summary.total} rows —{' '}
               <span className={s.importChipNew}>{importPreview.summary.new} new</span>{' '}
-              <span className={s.importChipUpdate}>{importPreview.summary.update} updates</span>{' '}
+              <span className={s.importChipUpdate}>{importPreview.summary.update} existing SKUs</span>{' '}
               <span className={s.importChipDup}>{importPreview.summary.duplicate} possible duplicates</span>
             </p>
-            <p className={s.importHint}>Nothing is saved until you confirm.</p>
+            <p className={s.importHint}>Nothing is saved until you confirm. Existing products are skipped by default. Choosing Update replaces details, including stock. Blank fields can reset existing values.</p>
 
             <div className={s.importScroll}>
               {importPreview.summary.duplicate > 0 && (
@@ -1072,10 +1025,10 @@ export default function ProductsPage() {
 
               {importPreview.summary.update > 0 && (
                 <div className={s.importSection}>
-                  <h4 className={s.importSectionTitle}>Updates (SKU already exists)</h4>
+                  <h4 className={s.importSectionTitle}>Existing SKUs (select only the products to replace)</h4>
                   <table className={s.importTable}>
                     <thead>
-                      <tr><th>SKU</th><th>Name</th><th>New price</th><th>New stock</th></tr>
+                      <tr><th>SKU</th><th>Name</th><th>New price</th><th>New stock</th><th>Action</th></tr>
                     </thead>
                     <tbody>
                       {importPreview.rows.filter((r) => r.status === 'update').map((row) => (
@@ -1084,6 +1037,16 @@ export default function ProductsPage() {
                           <td>{row.name}</td>
                           <td>₹{row.price}</td>
                           <td>{row.currentStock}</td>
+                          <td>
+                            <label>
+                              <input type="checkbox" disabled={committing}
+                                checked={duplicateDecisions[row.rowNumber] === 'update'}
+                                onChange={(event) => {
+                                  const action = event.target.checked ? 'update' : 'skip';
+                                  setDuplicateDecisions(prev => ({ ...prev, [row.rowNumber]: action }));
+                                }} /> Update
+                            </label>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
