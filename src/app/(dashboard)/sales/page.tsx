@@ -14,6 +14,7 @@ import { generateOrderInvoice, generateBulkOrderInvoices, type OrderInvoiceData 
 import { Sale, SaleItem, SaleProductsResponse, SalesResponse, SalesSummary, User } from '@/types';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { SkeletonList } from '@/components/ui/Loader';
+import SalesImport from './SalesImport';
 import s from './sales.module.scss';
 
 const defaultPaymentModes = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Cheque'];
@@ -694,6 +695,12 @@ export default function SalesPage() {
           {(currentUser?.role === 'SUPER_ADMIN' || currentUser?.canExportSales) && (
             <button onClick={handleExport} className={s.exportBtn}>Export Excel</button>
           )}
+          {!showInlineForm && <SalesImport onSaved={() => {
+            filtersLoaded.current = false;
+            setSelectedIds(new Set());
+            setPage(1);
+            if (page === 1) fetchSales(1);
+          }} />}
           <button onClick={openCreate} className={s.addBtn}>+ Add Sale</button>
         </div>
       </div>

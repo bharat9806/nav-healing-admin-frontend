@@ -1180,3 +1180,38 @@
 @media (max-width: 767px) { .formActions { position: sticky; bottom: 0; z-index: 10; padding: 12px; background: var(--shell-card-bg); border-top: 1px solid var(--shell-border); } }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+
+.importOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: #0a172580;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+}
+.importPanel {
+  width: min(680px, 92vw);
+  max-height: 90dvh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--shell-surface);
+  color: var(--shell-text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  h2, p { margin: 0; }
+  a { color: inherit; font-weight: 600; text-decoration: underline; }
+  input { max-width: 100%; flex-shrink: 0; }
+  [role=alert] { white-space: pre-line; background: #fee2e2; color: #881337; padding: 12px; border-radius: 8px; }
+}
+.importRows {
+  overflow: auto;
+  min-height: 120px;
+  max-height: 36vh;
+  article { background: var(--shell-soft-bg); padding: 12px; border-bottom: 1px solid var(--shell-border); }
+}
