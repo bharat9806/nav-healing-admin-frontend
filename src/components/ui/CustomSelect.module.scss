@@ -221,3 +221,8 @@
 }
 
 .item:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -2px; background: var(--shell-hover); }
+.trigger {
+  min-height: 40px;
+  &:focus-visible {outline:2px solid var(--status-success);outline-offset:2px}
+  @media(max-width:767px){min-height:44px;padding-inline:8px;gap:4px}
+}

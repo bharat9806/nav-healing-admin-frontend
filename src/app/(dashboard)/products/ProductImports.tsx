@@ -57,6 +57,7 @@ export default function ProductImports({
   onSaved?: () => void;
   allowAI?: boolean;
 }) {
+  const [choosing, setChoosing] = useState(false);
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
     if (allowAI === undefined)
@@ -176,6 +177,7 @@ export default function ProductImports({
         setAiFile(null);
         setAiCompany("");
       }
+      setChoosing(false);
       setImportPreview(preview);
     } catch (error) {
       setImportError(extractApiError(error, "Failed to read the Excel file"));
@@ -295,43 +297,96 @@ export default function ProductImports({
     setCommitError("");
   };
 
-  return (
-    <>
+  const tools = (
+    <div className={s.importTools}>
       <button
-        onClick={downloadProductTemplate}
-        disabled={downloading}
-        className={s.exportBtn}
+        className={s.importOption}
+        disabled={importing}
+        onClick={handleImportClick}
       >
-        {downloading ? "Loading options..." : "Download Excel Template"}
+        <strong>Import Excel</strong>
+        <span>Upload a completed product template.</span>
       </button>
-      <a
-        href="/templates/product-guide.pdf"
-        target="_blank"
-        rel="noopener noreferrer"
-        className={s.exportBtn}
-      >
-        PDF Guide
-      </a>
       {(allowAI ?? enabled) && (
         <button
-          className={s.addBtn}
+          className={s.importOption}
           disabled={importing}
           onClick={() => {
             setImportError("");
             setImportMessage("");
+            setChoosing(false);
             setAiOpen(true);
           }}
         >
-          AI Import
+          <strong>AI Import</strong>
+          <span>
+            Match columns and suggest categories for a different spreadsheet.
+          </span>
         </button>
-      )}{" "}
-      <button
-        onClick={handleImportClick}
-        disabled={importing}
-        className={s.exportBtn}
-      >
-        {importing ? "Reading file..." : "Import Excel"}
-      </button>
+      )}
+      <div className={s.resources}>
+        <button
+          className={s.exportBtn}
+          onClick={downloadProductTemplate}
+          disabled={downloading}
+        >
+          {downloading ? "Preparing…" : "Download Excel template"}
+        </button>
+        <a
+          className={s.exportBtn}
+          href="/templates/product-guide.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          PDF guide ↗
+        </a>
+      </div>
+    </div>
+  );
+  return (
+    <>
+      {onSaved ? (
+        <button
+          className={s.exportBtn}
+          disabled={importing}
+          onClick={() => {
+            setImportMessage("");
+            setImportError("");
+            setChoosing(true);
+          }}
+        >
+          {importing ? "Reading…" : "Import products"}
+        </button>
+      ) : (
+        tools
+      )}
+      {choosing && (
+        <Dialog
+          onClose={() => setChoosing(false)}
+          className={s.overlay}
+          closeDisabled={importing}
+        >
+          <div className={s.aiPanel}>
+            <div className={s.chooserTitle}>
+              <h2>Import products</h2>
+              <button
+                className={s.exportBtn}
+                disabled={importing}
+                onClick={() => setChoosing(false)}
+              >
+                Close
+              </button>
+            </div>
+            {tools}
+            {importing && <p role="status">Reading spreadsheet…</p>}
+            {importError && (
+              <p role="alert" className={s.error}>
+                {importError}
+              </p>
+            )}
+          </div>
+        </Dialog>
+      )}
       <input
         ref={importInputRef}
         type="file"
@@ -339,8 +394,8 @@ export default function ProductImports({
         onChange={handleImportFile}
         style={{ display: "none" }}
       />
-      {(importMessage || importError) && (
-        <div className={importError ? s.error : s.importSuccess}>
+      {!choosing && !aiOpen && (importMessage || importError) && (
+        <div role="status" className={importError ? s.error : s.importSuccess}>
           {importError || importMessage}
         </div>
       )}

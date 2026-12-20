@@ -13,7 +13,7 @@
 .sidebarWrap {
   // Desktop: always visible
   @media (min-width: $lg) {
-    width: 16rem;
+    width: 14.5rem;
     flex-shrink: 0;
   }
 
@@ -24,7 +24,7 @@
     left: 0;
     z-index: 900;
     height: 100%;
-    width: 16rem;
+    width: 14.5rem;
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }

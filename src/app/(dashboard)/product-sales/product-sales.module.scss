@@ -716,3 +716,5 @@
 .pageDescription { max-width: 520px; font-size: 13px; line-height: 1.6; color: var(--shell-text-muted); }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+
+@include register-controls;

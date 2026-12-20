@@ -540,8 +540,8 @@ export default function ProductsPage() {
 
   return (
     <div className={s.page}>
-      <div className={s.header}>
-        <h1 className={s.pageTitle}>Products</h1>
+      {!showInlineForm && <div className={s.header}>
+        <h2 className={s.pageTitle}>Inventory <small>{!loading && !loadError && total.toLocaleString("en-IN")}</small></h2>
         <div className={s.headerActions}>
           {(currentUser?.role === 'SUPER_ADMIN' || currentUser?.canManageProducts) && (
             <ProductImports companyOptions={companyOptions} categoryOptions={categoryOptions} onSaved={()=>{setPage(1);fetchProducts(1);}}/>
@@ -551,29 +551,7 @@ export default function ProductsPage() {
           )}
           <button onClick={openCreate} className={s.addBtn}>+ Add Product</button>
         </div>
-      </div>
-
-
-      {!showInlineForm && (<div className={s.statsRow}>
-        <div className={s.statCard}>
-          <span className={s.statLabel}>Low Stock Items</span>
-          <strong className={s.statValue}>{loadError || loading ? '—' : lowStockCount}</strong>
-        </div>
-        <div className={s.statCard}>
-          <span className={s.statLabel}>View</span>
-          <button
-            type="button"
-            onClick={() => {
-              const next = !lowStockOnly;
-              setLowStockOnly(next);
-              setPage(1);
-            }}
-            className={`${s.filterChip} ${lowStockOnly ? s.filterChipActive : ''}`}
-          >
-            {lowStockOnly ? 'Showing Low Stock Only' : 'Show Low Stock Only'}
-          </button>
-        </div>
-      </div>)}
+      </div>}
 
 
       {showInlineForm && (
@@ -601,7 +579,7 @@ export default function ProductsPage() {
           <div className={s.searchWrapper}>
             <input
               type="text"
-              placeholder="Search by name or SKU..."
+              aria-label="Search by name or SKU" placeholder="Search by name or SKU…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
@@ -633,6 +611,10 @@ export default function ProductsPage() {
             align="left"
             minWidth="10rem"
           />
+          <button type="button" aria-pressed={lowStockOnly} className={s.filterChip}
+            onClick={()=>{setLowStockOnly(!lowStockOnly);setPage(1);}}>
+            Low stock <strong>{loading||loadError?'—':lowStockCount}</strong>{lowStockOnly?' ×':''}
+          </button>
         </div>
       )}
 
@@ -653,7 +635,7 @@ export default function ProductsPage() {
                     <div className={s.productCell}>
                       {product.image
                         ? <img src={`${API_BASE}${product.image}`} alt={product.name} className={s.productImg} />
-                        : <div className={s.productImgPlaceholder}>P</div>
+                        : <div className={s.productImgPlaceholder}>{product.name.charAt(0).toUpperCase()}</div>
                       }
                       <div>
                         <p className={s.productName}>{product.name}</p>
@@ -673,7 +655,7 @@ export default function ProductsPage() {
                     </div>
                     <div className={s.mobileMetaItem}>
                       <span className={s.mobileMetaLabel}>Price</span>
-                      <span className={s.price}>Rs.{Number(product.price).toFixed(2)}</span>
+                      <span className={s.price}>₹{Number(product.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
                     </div>
                     <div className={s.mobileMetaItem}>
                       <span className={s.mobileMetaLabel}>Inventory</span>
@@ -718,7 +700,7 @@ export default function ProductsPage() {
                       <div className={s.productCell}>
                         {product.image
                           ? <img src={`${API_BASE}${product.image}`} alt={product.name} className={s.productImg} />
-                          : <div className={s.productImgPlaceholder}>P</div>
+                          : <div className={s.productImgPlaceholder}>{product.name.charAt(0).toUpperCase()}</div>
                         }
                         <div>
                           <p className={s.productName}>{product.name}</p>
@@ -728,7 +710,7 @@ export default function ProductsPage() {
                     </td>
                     <td className={s.td}><span className={s.skuBadge}>{product.sku}</span></td>
                     <td className={`${s.td} ${s.hideMd}`}><span className={s.categoryText}>{product.category}{product.subcategory ? ` / ${product.subcategory}` : ''}</span></td>
-                    <td className={s.td}><span className={s.price}>Rs.{Number(product.price).toFixed(2)}</span></td>
+                    <td className={s.td}><span className={s.price}>₹{Number(product.price).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</span></td>
                     <td className={s.td}>
                       <div className={s.stockCell}>
                         <strong className={isLowStock ? s.stockLow : s.stockOk}>{product.currentStock}</strong>

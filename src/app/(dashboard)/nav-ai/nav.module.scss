@@ -1,9 +1,10 @@
 .page {
-  max-width: 1120px;
+  max-width: 1250px;
+  padding:clamp(12px,1.6vw,20px);
   margin: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 12px;
   color: var(--shell-text-primary);
   font-size: 14px;
   line-height: 1.55;
@@ -26,10 +27,7 @@
     var(--brand-primary-soft),
     var(--shell-surface)
   );
-  h1 {
-    font-size: 26px;
-    margin: 0;
-  }
+  padding: 12px 18px;
   p {
     margin: 0;
     color: var(--shell-text-secondary);
@@ -112,4 +110,23 @@
   button {
     min-width: 64px;
   }
+}
+.tabs {
+  border-bottom:1px solid var(--shell-border);gap:4px;
+  button {border:0;border-bottom:3px solid transparent;background:transparent;border-radius:6px 6px 0 0}
+  button[aria-current] {color:var(--status-success);background:var(--brand-primary-soft);border-bottom-color:currentColor}
+}
+@media(max-width:767px){
+ .hero{gap:6px;padding:10px 12px}
+ .hero>div:first-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+ .meter {width:100%;font-size:13px}
+ .tabs button{font-size:13px;padding:8px;min-height:44px}
+}
+.shortName{display:none}
+@media(max-width:540px){
+ .tabs{gap:0;justify-content:space-between}
+ .tabs button{padding-inline:clamp(3px,1.3vw,7px);font-size:clamp(12px,3.4vw,14px)}
+ .shortName{display:inline}
+ .longName{display:none}
+ .hero>div:first-child strong{display:none}
 }

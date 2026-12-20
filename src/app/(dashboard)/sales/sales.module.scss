@@ -1180,3 +1180,18 @@
 @media (max-width: 767px) { .formActions { position: sticky; bottom: 0; z-index: 10; padding: 12px; background: var(--shell-card-bg); border-top: 1px solid var(--shell-border); } }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+.filterPanel{align-items:center;gap:10px;padding:12px;margin-bottom:16px}
+.filterPanel .dateInput{padding-inline:8px;min-height:40px;width:9.25rem}
+.summaryValue{font-variant-numeric:tabular-nums}
+@media(max-width:767px){
+  .summaryRow {grid-template-columns:1fr;gap:6px}
+  .summaryCard {display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 12px}
+  .filterPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .filterPanel > * {min-width:0 !important;max-width:100%}
+  .filterPanel .searchWrapper{grid-column:1/-1}
+  .filterPanel .dateInput{width:100%}
+}
+
+@include register-controls;
+.filterPanel .searchInput{min-height:40px}
+@media(max-width:359px){.filterPanel{grid-template-columns:minmax(0,1fr)}}

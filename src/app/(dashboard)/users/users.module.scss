@@ -719,3 +719,5 @@
 .permissionsCard[open] > summary::after { content: '−'; }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+
+@include register-controls;

@@ -245,14 +245,10 @@ export default function DashboardPage() {
     <div className={s.page} aria-busy={loading}>
       <section className={s.banner}>
         <div>
-          <div className={s.eyebrow}>
-            <span className={s.brandDot} /> YOUR WORKSPACE
-          </div>
           <h2>
             {greeting}, {user?.username || "there"}
             <span className={s.headingDot}>.</span>
           </h2>
-          <p>Here’s what’s happening at Nav Healing Herbs.</p>
           <div className={s.bannerMeta}>
             <span>
               {new Date().toLocaleDateString("en-IN", {
@@ -311,9 +307,7 @@ export default function DashboardPage() {
               <div className={s.eyebrow}>YOUR NEXT STEPS</div>
               <h3 id="attention-title">Needs attention</h3>
             </div>
-            <span className={s.sectionHint}>
-              A little focus goes a long way.
-            </span>
+
           </div>
           <div className={s.attentionGrid}>
             {allowed("canManageLeads") && (

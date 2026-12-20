@@ -36,6 +36,7 @@
 }
 
 @mixin btn-primary {
+  min-height: 40px;
   background-color: var(--brand-primary);
   color: var(--brand-on-primary);
   border: none;
@@ -65,6 +66,8 @@
 }
 
 @mixin btn-ghost {
+  border-radius: $r-md;
+  font-weight: 500;
   background: none;
   border: none;
   color: var(--shell-text-muted);
@@ -120,4 +123,34 @@
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+@mixin register-controls {
+  .pageTitle small {
+    display:inline-block;vertical-align:middle;
+    margin-left:6px;padding:3px 9px;border-radius:8px;
+    background:var(--brand-primary-soft);color:var(--status-success);
+    font:600 13px/1.5 system-ui;
+    &:empty {display:none}
+  }
+  .headerActions {align-items:center}
+  .headerActions > .exportBtn {background:var(--shell-surface);color:var(--shell-text-secondary)}
+  .headerActions > button {min-height:40px}
+  .th {background:var(--shell-control-bg);font-weight:600;color:var(--shell-text-secondary)}
+  .td {font-variant-numeric:tabular-nums}
+  .mobileEditBtn {background:var(--brand-primary-soft);color:var(--status-success)}
+  .mobileDeleteBtn {
+    background:transparent;color:var(--status-danger);border:1px solid var(--shell-border);
+    &:hover:not(:disabled){background:var(--shell-hover)}
+  }
+  .td .editBtn, .td .deleteBtn {
+    padding:6px 9px;min-height:34px;font-size:13px;
+    &:hover{background:var(--shell-hover)}
+  }
+  .td .editBtn {color:var(--status-success);background:var(--brand-primary-soft);margin-right:4px}
+  .td .deleteBtn {color:var(--status-danger)}
+  @media(max-width:767px){
+    .headerActions > button {min-height:44px}
+    .td .editBtn,.td .deleteBtn {min-height:44px}
+  }
 }

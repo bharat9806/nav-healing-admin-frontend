@@ -85,7 +85,7 @@ export default function NavAI() {
     <div className={s.page}>
       <header className={s.hero}>
         <div>
-          <h1>Nav AI</h1>
+          <strong>AI assistant</strong>
           <p>
             GPT-5.4 mini ·{" "}
             {status.configured
@@ -118,7 +118,8 @@ export default function NavAI() {
             aria-current={t === tab ? "page" : undefined}
             onClick={() => setTab(t)}
           >
-            {t}
+            <span className={s.longName}>{t}</span>
+            <span className={s.shortName}>{t==="Excel import"?"Import":t==="Import history"?"History":t}</span>
           </button>
         ))}
       </nav>

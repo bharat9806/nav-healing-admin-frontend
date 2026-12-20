@@ -1307,3 +1307,5 @@
 .formSectionTitle { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--shell-border); font-size: 15px; color: var(--shell-text-primary); }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+
+@include register-controls;

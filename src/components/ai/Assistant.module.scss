@@ -139,7 +139,7 @@
 }
 .panel.inline {
   width: 100%;
-  height: clamp(525px, calc(100dvh - 310px), 850px);
+  height: clamp(425px, calc(100dvh - 268px), 900px);
   box-shadow: none;
   border: 1px solid var(--shell-border);
   border-radius: 18px;
@@ -150,4 +150,12 @@
     display: inline-block;
     margin: 5px 8px 5px 0;
   }
+}
+.launch {background:var(--brand-primary-soft);color:var(--status-success);border:1px solid var(--shell-border);border-radius:10px}
+.launch:hover{color:white}
+.panel.inline {gap:10px;padding:16px}
+@media(max-width:767px){
+ .launch{min-height:44px;padding:8px 10px}
+ .panel.inline{padding:12px;height:clamp(455px,calc(100dvh - 330px),760px)}
+ .inline .top h2{font-size:15px}
 }

@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import api from '@/lib/api';
-import BrandLogo from '@/components/ui/BrandLogo';
+import Image from 'next/image';
 import { clearCurrentUserCache, fetchCurrentUser } from '@/lib/current-user';
 import { User } from '@/types';
 import s from './Sidebar.module.scss';
@@ -78,10 +78,10 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside className={s.sidebar}>
       <div className={s.brand}>
-        <BrandLogo compact />
+        <span className={s.mark}><Image src="/brand-logo.png" alt="" width={105} height={77} priority /></span>Nav Healing Herbs
       </div>
 
-      <nav className={s.nav}>
+      <nav className={s.nav} aria-label="Admin modules">
         {!user ? (
           Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={s.navSkeleton} />
@@ -90,7 +90,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           navItems.map((item) => {
             const isActive = item.href === '/dashboard'
               ? pathname === item.href
-              : pathname.startsWith(item.href);
+              : pathname === item.href || pathname.startsWith(item.href + '/');
 
             return (
               <Link
@@ -113,7 +113,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className={s.footer}>
         <button onClick={handleLogout} className={s.logoutBtn}>
-          <span>{'<-'}</span>
+          <IconShell><path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5"/></IconShell>
           Logout
         </button>
       </div>

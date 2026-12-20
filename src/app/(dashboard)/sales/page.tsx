@@ -78,7 +78,8 @@ const initialForm = (): SaleFormState => ({
   notes: '',
 });
 
-const currency = (value: number | string) => `Rs. ${Number(value || 0).toFixed(2)}`;
+const rupees = new Intl.NumberFormat("en-IN", {style:"currency", currency:"INR"});
+const currency = (value: number | string) => rupees.format(Number(value || 0));
 const patientHistoryHref = (patientName: string) => `/sales/patients/${encodeURIComponent(patientName)}`;
 
 const getSaleItems = (sale: Sale): SaleItemForm[] => {
@@ -160,36 +161,25 @@ function SearchableProductSelect({
   const [searching, setSearching] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Fetch results whenever the query changes (debounced 300ms)
+  // Load once on open, then debounce typing and ignore stale results.
   useEffect(() => {
     if (!open) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
       setSearching(true);
-      api
-        .get<ProductOption[]>(`/products/options?search=${encodeURIComponent(query)}&limit=10`)
-        .then((res) => setResults(res.data || []))
-        .catch(() => setResults([]))
-        .finally(() => setSearching(false));
-    }, 300);
+      api.get<ProductOption[]>('/products/options', {
+        params: { search: query || undefined, limit: 10 },
+        signal: controller.signal,
+      })
+        .then(({ data }) => { if (!controller.signal.aborted) setResults(data || []); })
+        .catch(() => { if (!controller.signal.aborted) setResults([]); })
+        .finally(() => { if (!controller.signal.aborted) setSearching(false); });
+    }, query ? 300 : 0);
     return () => {
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      clearTimeout(timer);
+      controller.abort();
     };
   }, [query, open]);
-
-  // Load initial results when dropdown opens
-  useEffect(() => {
-    if (open && results.length === 0 && !searching) {
-      setSearching(true);
-      api
-        .get<ProductOption[]>('/products/options?limit=10')
-        .then((res) => setResults(res.data || []))
-        .catch(() => setResults([]))
-        .finally(() => setSearching(false));
-    }
-  }, [open]);
 
   // Close on outside click
   useEffect(() => {
@@ -688,15 +678,15 @@ export default function SalesPage() {
 
   return (
     <div className={s.page}>
-      <div className={s.header}>
-        <h1 className={s.pageTitle}>Sales</h1>
+      {!showInlineForm && <div className={s.header}>
+        <h2 className={s.pageTitle}>Sales register <small>{!loading && !loadError && total.toLocaleString("en-IN")}</small></h2>
         <div className={s.headerActions}>
           {(currentUser?.role === 'SUPER_ADMIN' || currentUser?.canExportSales) && (
             <button onClick={handleExport} className={s.exportBtn}>Export Excel</button>
           )}
           <button onClick={openCreate} className={s.addBtn}>+ Add Sale</button>
         </div>
-      </div>
+      </div>}
 
       {!showInlineForm && !loading && !loadError && salesSummary && (
         <div className={s.summaryRow}>
@@ -720,7 +710,7 @@ export default function SalesPage() {
           <div className={s.searchWrapper}>
             <input
               type="text"
-              placeholder="Search by patient name..."
+              aria-label="Search by patient name" placeholder="Search by patient name..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => {
@@ -746,7 +736,7 @@ export default function SalesPage() {
             )}
           </div>
           <CustomSelect
-            options={[{ label: 'All Payment Modes', value: '' }, ...paymentModes.map((m) => ({ label: m, value: m }))]}
+            options={[{ label: 'All payments', value: '' }, ...paymentModes.map((m) => ({ label: m, value: m }))]}
             value={paymentModeFilter}
             onChange={(val) => { setPaymentModeFilter(String(val)); setPage(1); }}
             align="left"
@@ -759,8 +749,8 @@ export default function SalesPage() {
             align="left"
             minWidth="9rem"
           />
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={s.dateInput} />
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={s.dateInput} />
+          <input type="date" aria-label="From date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={s.dateInput} />
+          <input type="date" aria-label="To date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={s.dateInput} />
           <button
             onClick={() => {
               if (page === 1) fetchSales(1);
@@ -1335,7 +1325,7 @@ export default function SalesPage() {
         <Dialog className={s.overlay} onClose={() => setDeleteTarget(null)}>
           <div className={s.deleteModal}>
             <h3 className={s.deleteTitle}>Delete Sale</h3>
-            <p className={s.deleteMsg}>Are you sure you want to delete "{deleteTarget.patientName}"? This cannot be undone.</p>
+            <p className={s.deleteMsg}>Are you sure you want to delete “{deleteTarget.patientName}”? This cannot be undone.</p>
             <div className={s.deleteActions}>
               <button onClick={() => setDeleteTarget(null)} className={s.deleteCancelBtn}>Cancel</button>
               <button onClick={handleDelete} className={s.deleteConfirmBtn}>Delete</button>
