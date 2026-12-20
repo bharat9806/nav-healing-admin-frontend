@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios';
 import { useId, useEffect, useRef, useState } from 'react';
 import api from '@/lib/api';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
+import { Usage } from '@/components/ai/Assistant';
 import Dialog from '@/components/ui/Dialog';
 import LoadError, { loadErrorMessage } from '@/components/ui/LoadError';
 import { fetchCurrentUser } from '@/lib/current-user';
@@ -50,6 +51,7 @@ type ImportPreviewRow = {
 };
 
 type ImportPreview = {
+  ai?: { suggested: number; columns: string[] };
   rows: ImportPreviewRow[];
   summary: { total: number; new: number; update: number; duplicate: number };
 };
@@ -588,6 +590,10 @@ export default function ProductsPage() {
     }
   };
 
+  const [aiOpen,setAiOpen] = useState(false);
+  const [aiCompany,setAiCompany] = useState('');
+  const [aiFile,setAiFile] = useState<File | null>(null);
+  const [aiAttempt,setAiAttempt] = useState(0);
   const handleImportClick = () => {
     setImportError('');
     setImportMessage('');
@@ -604,8 +610,12 @@ export default function ProductsPage() {
   // Step 1: upload the sheet and get a classified preview (no DB writes).
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.target.value = '';
+    if (file) await previewFile(file, false);
+  };
 
+  const previewFile = async (file: File, ai: boolean) => {
+    if (importing) return;
     setImporting(true);
     setImportError('');
     setImportMessage('');
@@ -614,7 +624,8 @@ export default function ProductsPage() {
     fd.append('file', file);
 
     try {
-      const response = await api.post<ImportPreview>('/products/import/preview', fd, {
+      if (ai && aiCompany) fd.append('company',aiCompany);
+      const response = await api.post<ImportPreview>(ai ? '/ai/products/preview' : '/products/import/preview', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       const preview = response.data;
@@ -624,13 +635,35 @@ export default function ProductsPage() {
       });
       setDuplicateDecisions(decisions);
       setCommitError('');
+      if(ai){setAiOpen(false);setAiFile(null);setAiCompany('');}
       setImportPreview(preview);
     } catch (error) {
       setImportError(extractApiError(error, 'Failed to read the Excel file'));
     } finally {
-      e.target.value = '';
+      if (ai) setAiAttempt(n=>n+1);
       setImporting(false);
     }
+  };
+
+  const reviewCategory = (row: ImportPreviewRow) => {
+    if (!importPreview?.ai || !categoryOptions.length) return row.category;
+    return (
+      <select
+        className={s.reviewCategory}
+        aria-label={`Category for ${row.name} on row ${row.rowNumber}`}
+        value={row.category}
+        disabled={committing}
+        onChange={event => {
+          const category = event.target.value;
+          setImportPreview(prev => prev && ({
+            ...prev,
+            rows: prev.rows.map(item => item.rowNumber === row.rowNumber ? { ...item, category } : item),
+          }));
+        }}
+      >
+        {categoryOptions.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+      </select>
+    );
   };
 
   // Step 2: send the reviewed rows to be applied in one transaction.
@@ -731,6 +764,7 @@ export default function ProductsPage() {
                 {downloading ? 'Loading options...' : 'Download Excel Template'}
               </button>
               <a href="/templates/product-guide.pdf" target="_blank" rel="noopener noreferrer" className={s.exportBtn}>PDF Guide</a>
+              <button className={s.addBtn} disabled={importing} onClick={()=>{setImportError('');setImportMessage('');setAiOpen(true);}}>AI Import</button>
               <button onClick={handleImportClick} disabled={importing} className={s.exportBtn}>
                 {importing ? 'Reading file...' : 'Import Excel'}
               </button>
@@ -981,6 +1015,31 @@ export default function ProductsPage() {
         </div>
       ))}
 
+      {aiOpen && (
+        <Dialog className={s.overlay} closeDisabled={importing} onClose={()=>{setAiOpen(false);setAiFile(null);setImportError('');}}>
+          <div className={s.aiPanel}>
+            <h3>AI product import</h3>
+            <Usage refresh={aiAttempt}/>
+            <p>Choose an Excel file with product names and prices. Qty becomes opening stock. AI maps unfamiliar headings and suggests missing categories. Review every row before saving.</p>
+            <label>Default company for rows without a company or SKU
+              <select disabled={importing} value={aiCompany} onChange={e=>setAiCompany(e.target.value)}>
+                <option value="">Use the spreadsheet only</option>
+                {companyOptions.map(c=><option key={c.id} value={c.name}>{c.name} ({c.skuPrefix})</option>)}
+              </select>
+            </label>
+            <label>Excel workbook · up to 100 products, 5 MB
+              <input disabled={importing} type="file" accept=".xls,.xlsx" onChange={e=>{setAiFile(e.target.files?.[0]??null);setImportError('');}}/>
+            </label>
+            <small>Use the Products sheet or first sheet. Only upload product data. OpenAI may receive headers, product names and available categories. No automatic changes.</small>
+            {importError && <div role="alert" className={s.error}>{importError}</div>}
+            <div className={s.deleteActions}>
+              <button className={s.deleteCancelBtn} disabled={importing} onClick={()=>{setAiOpen(false);setAiFile(null);setImportError('');}}>Cancel</button>
+              <button className={s.addBtn} disabled={!aiFile||importing} onClick={()=>{if(aiFile)void previewFile(aiFile,true);}}>{importing?'Preparing preview…':'Preview products'}</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+
       {importPreview && (
         <Dialog className={s.overlay} onClose={closeImportPreview} closeDisabled={committing}>
           <div className={s.importModal}>
@@ -994,6 +1053,13 @@ export default function ProductsPage() {
             <p className={s.importHint}>Nothing is saved until you confirm. Existing products are skipped by default. Choosing Update replaces details, including stock. Blank fields can reset existing values.</p>
 
             <div className={s.importScroll}>
+              {importPreview.ai && <div className={s.aiNotice}>
+                <strong>AI preview · {importPreview.ai.suggested} category suggestions</strong>
+                <p>{importPreview.ai.columns.join(' · ')}</p>
+                {importPreview.rows.some(row=>Number(row.price)===0) && <strong>Check rows with a zero price before confirming.</strong>}
+                <p>Check prices and stock. Choose a different category in the dropdown if needed.</p>
+                <Usage/>
+              </div>}
               {importPreview.summary.duplicate > 0 && (
                 <div className={s.importSection}>
                   <h4 className={s.importSectionTitle}>Possible duplicates — choose what to do</h4>
@@ -1003,7 +1069,7 @@ export default function ProductsPage() {
                         <div>
                           <span className={s.importDupLabel}>In your sheet</span>
                           <strong>{row.name}</strong>
-                          <span className={s.importDupMeta}>₹{row.price} · {row.category}{row.companyName ? ` · ${row.companyName}` : ''}</span>
+                          <span className={s.importDupMeta}>₹{row.price} · {reviewCategory(row)}{row.companyName ? ` · ${row.companyName}` : ''}</span>
                         </div>
                         <div>
                           <span className={s.importDupLabel}>Already in system</span>
@@ -1048,7 +1114,7 @@ export default function ProductsPage() {
                           <td>{row.name}</td>
                           <td>{row.plannedSku || '—'}</td>
                           <td>{row.companyName || '—'}</td>
-                          <td>{row.category}</td>
+                          <td>{reviewCategory(row)}</td>
                           <td>₹{row.price}</td>
                           <td>{row.currentStock}</td>
                         </tr>
@@ -1063,7 +1129,7 @@ export default function ProductsPage() {
                   <h4 className={s.importSectionTitle}>Existing SKUs (select only the products to replace)</h4>
                   <table className={s.importTable}>
                     <thead>
-                      <tr><th>SKU</th><th>Name</th><th>New price</th><th>New stock</th><th>Action</th></tr>
+                      <tr><th>SKU</th><th>Name</th><th>New price</th><th>New stock</th>{importPreview.ai && <th>Category</th>}<th>Action</th></tr>
                     </thead>
                     <tbody>
                       {importPreview.rows.filter((r) => r.status === 'update').map((row) => (
@@ -1072,6 +1138,7 @@ export default function ProductsPage() {
                           <td>{row.name}</td>
                           <td>₹{row.price}</td>
                           <td>{row.currentStock}</td>
+                          {importPreview.ai && <td>{reviewCategory(row)}</td>}
                           <td>
                             <label>
                               <input type="checkbox" disabled={committing}
@@ -1108,7 +1175,7 @@ export default function ProductsPage() {
         <Dialog className={s.overlay} onClose={() => setDeleteTarget(null)}>
           <div className={s.deleteModal}>
             <h3 className={s.deleteTitle}>Delete Product</h3>
-            <p className={s.deleteMsg}>Are you sure you want to delete "{deleteTarget.name}"? This cannot be undone.</p>
+            <p className={s.deleteMsg}>Are you sure you want to delete &quot;{deleteTarget.name}&quot;? This cannot be undone.</p>
             <div className={s.deleteActions}>
               <button onClick={() => setDeleteTarget(null)} className={s.deleteCancelBtn}>Cancel</button>
               <button onClick={handleDelete} className={s.deleteConfirmBtn}>Delete</button>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { fetchCurrentUser } from "@/lib/current-user";
 import { User } from "@/types";
+import Assistant from '@/components/ai/Assistant';
 import ThemeToggle from "@/components/theme/ThemeToggle";
 import s from "./Header.module.scss";
 
@@ -84,6 +85,7 @@ export default function Header({
         </h1>
       </div>
       <div className={s.right}>
+        {user && <Assistant key={user.id} user={user} />}
         <ThemeToggle />
         {user && (
           <>

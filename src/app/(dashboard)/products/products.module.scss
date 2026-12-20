@@ -925,3 +925,33 @@
 @media (max-width: 767px) { .formActions { position: sticky; bottom: 0; z-index: 10; padding: 12px; background: var(--shell-card-bg); border-top: 1px solid var(--shell-border); } }
 
 @media (max-width: 767px) { .formActions { flex-direction: row; flex-wrap: wrap; } .formActions .saveBtn { order: 0; flex: 1; } .formActions .cancelBtn { order: 1; flex: 1; } .formActions .invoiceBtn { order: 2; flex-basis: 100%; } }
+
+.aiPanel,.aiNotice {
+  color: var(--shell-text-primary);
+  background: var(--shell-surface);
+  padding: 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  p, h3 {margin: 0;}
+}
+.aiPanel {
+  width: min(520px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  label {display: grid; gap: 6px; min-width: 0;}
+  input,select {color:inherit; background:var(--shell-control-bg); border:1px solid var(--shell-border); border-radius:8px; padding:11px; width:100%; min-width:0;}
+}
+.aiNotice {background:var(--shell-soft-bg);margin-bottom:14px;}
+
+.reviewCategory {
+  border: 1px solid var(--shell-border);
+  color: var(--shell-text-primary);
+  background: var(--shell-control-bg);
+  border-radius: 8px;
+  max-width: 100%;
+  padding: 7px;
+}

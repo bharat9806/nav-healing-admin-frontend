@@ -1,0 +1,124 @@
+.launch,
+.panel form button {
+  border: 0;
+  background: #11644d;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 10px 15px;
+  border-radius: 12px;
+  white-space: nowrap;
+  &:hover {
+    background: #0b513e;
+  }
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--shell-overlay);
+}
+.panel {
+  width: min(100%, 465px);
+  height: 100dvh;
+  background: var(--shell-surface);
+  color: var(--shell-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 10px 40px #0002;
+  overflow: auto;
+  small {
+    color: var(--shell-text-secondary);
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  form {
+    display: flex;
+    gap: 8px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 1px solid var(--shell-border-strong);
+    border-radius: 12px;
+    padding: 12px;
+    font: inherit;
+    color: inherit;
+    background: var(--shell-control-bg);
+  }
+}
+.top,
+.thread {
+  button {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid var(--shell-border);
+    background: transparent;
+    border-radius: 10px;
+    padding: 7px 10px;
+    &:hover {
+      background: var(--shell-hover);
+    }
+  }
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  h2 {
+    margin: 0 auto 0 0;
+    font-size: 21px;
+  }
+}
+.budget {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  progress {
+    width: 100%;
+    height: 7px;
+    accent-color: #218766;
+  }
+}
+.thread {
+  flex: 1;
+  min-height: 140px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  p {
+    white-space: pre-wrap;
+    margin: 12px 0;
+  }
+  button {
+    display: block;
+    text-align: left;
+    margin: 9px 0;
+  }
+  h3 {
+    font-size: 18px;
+    margin: 16px 0;
+  }
+  .question {
+    background: var(--brand-primary-soft);
+    border-radius: 13px 13px 2px 13px;
+    margin: 20px 0 12px auto;
+    width: fit-content;
+    max-width: 90%;
+    padding: 10px 14px;
+  }
+}
