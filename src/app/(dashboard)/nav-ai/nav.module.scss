@@ -1,0 +1,115 @@
+.page {
+  max-width: 1120px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  color: var(--shell-text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.hero,
+.card {
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 18px;
+  background: var(--shell-surface);
+  border: 1px solid var(--shell-border);
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  background: linear-gradient(
+    105deg,
+    var(--brand-primary-soft),
+    var(--shell-surface)
+  );
+  h1 {
+    font-size: 26px;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+    color: var(--shell-text-secondary);
+  }
+}
+.meter {
+  width: min(100%, 410px);
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  progress {
+    width: 100%;
+    accent-color: #18815e;
+    height: 10px;
+  }
+  small {
+    color: var(--shell-text-secondary);
+  }
+}
+.tabs,
+.actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.tabs button,
+.scroll button {
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid var(--shell-border);
+  background: var(--shell-surface);
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  padding: 8px 14px;
+  &:hover {
+    background: var(--shell-hover);
+  }
+  &[aria-current],
+  &[aria-checked="true"] {
+    background: #11644d;
+    color: white;
+  }
+}
+.card {
+  h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+  .actions {
+    margin-top: 22px;
+  }
+}
+.card > p {
+  margin: 10px 0;
+  color: var(--shell-text-secondary);
+}
+.scroll {
+  overflow: auto;
+  margin-top: 16px;
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--shell-border);
+    padding: 13px 12px;
+    min-width: 95px;
+    max-width: 300px;
+    overflow-wrap: anywhere;
+  }
+  thead {
+    background: var(--shell-hover);
+  }
+  button {
+    min-width: 64px;
+  }
+}

@@ -122,3 +122,32 @@
     padding: 10px 14px;
   }
 }
+.panel select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  background: var(--shell-control-bg);
+  border: 1px solid var(--shell-border);
+  border-radius: 10px;
+}
+.top a {
+  color: inherit;
+  margin-right: auto;
+  font-weight: 650;
+}
+.panel.inline {
+  width: 100%;
+  height: clamp(525px, calc(100dvh - 310px), 850px);
+  box-shadow: none;
+  border: 1px solid var(--shell-border);
+  border-radius: 18px;
+  .top h2 {
+    font-size: 17px;
+  }
+  .thread button {
+    display: inline-block;
+    margin: 5px 8px 5px 0;
+  }
+}

@@ -19,6 +19,7 @@ export default function Header({
 }) {
   const pathname = usePathname();
   const pageTitles: Record<string, string> = {
+    "nav-ai": "Nav AI",
     dashboard: "Dashboard",
     analytics: "Analytics",
     products: "Products",

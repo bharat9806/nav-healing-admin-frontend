@@ -25,6 +25,7 @@ type PermissionKey =
 // signed-in user (e.g. the personal work log).
 const allNavItems = [
   { label: 'Dashboard', href: '/dashboard', icon: <DashboardIcon />, permission: 'canViewDashboard' },
+  { label: 'Nav AI', href: '/nav-ai', icon: <IconShell><path d="M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 1V9M15 5H23"/></IconShell> },
   { label: 'Analytics', href: '/analytics', icon: <AnalyticsIcon />, permission: 'canViewDashboard' },
   { label: 'Products', href: '/products', icon: <ProductsIcon />, permission: 'canManageProducts' },
   { label: 'Product Sales', href: '/product-sales', icon: <ProductSalesIcon />, permission: 'canManageProductSales' },
@@ -55,6 +56,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   const navItems = allNavItems.filter((item) => {
     if (!user) return false;
+    if (item.href === '/nav-ai') return user.role === 'SUPER_ADMIN' || user.canManageProducts || user.canManageSales || user.canManageExpenses;
     if (!item.permission) return true;
     if (item.permission === 'canManageUsers') return user.role === 'SUPER_ADMIN';
     if (user.role === 'SUPER_ADMIN') return true;
