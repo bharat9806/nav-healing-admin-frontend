@@ -59,7 +59,7 @@ export async function buildProductTemplate(categories: string[], companies: stri
     ['C   Category','Required','Choose a category from the dropdown.'],
     ['D   SKU','Optional with company','Leave blank to generate a unique SKU for the selected company on import.'],
     ['E   Company','Required if D is blank','Select the company from the dropdown. You can skip this if you enter a unique SKU.'],
-    ['F   Stock','Optional','Enter whole units on hand. Blank means 0.'],
+    ['F   Stock','Optional','Enter stock on hand, with up to two decimal places. Blank means 0.'],
     ['G   Reorder Level','Optional','Enter the low stock threshold as a whole number. Blank means 5.'],
     ['H   Expiry Date','Optional','Use YYYY-MM-DD. Leave blank when unknown.'],
     ['I    Active','Optional','Choose Yes or No. Blank means Yes.'],

@@ -24,8 +24,8 @@ type ProductOption = {
   name: string;
   sku: string;
   price: number;
-  currentStock: number;
-  reorderLevel: number;
+  currentStock: number | string;
+  reorderLevel: number | string;
   category: string;
   subcategory?: string;
 };

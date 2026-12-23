@@ -247,6 +247,7 @@ function ProductForm({
           <input id={`${fieldIds}-8`}
             type="number"
             min="0"
+            step="0.01"
             value={form.currentStock}
             onChange={(e) => onFormChange({ ...form, currentStock: e.target.value })}
             className={s.formInput}
@@ -529,8 +530,8 @@ export default function ProductsPage() {
       Category: product.category,
       Subcategory: product.subcategory || '',
       Price: Number(product.price).toFixed(2),
-      'Current Stock': product.currentStock,
-      'Reorder Level': product.reorderLevel,
+      'Current Stock': Number(product.currentStock),
+      'Reorder Level': Number(product.reorderLevel),
       Description: product.description || '',
       Active: product.isActive ? 'Yes' : 'No',
       'Created At': new Date(product.createdAt).toLocaleDateString(),
@@ -628,7 +629,7 @@ export default function ProductsPage() {
         <div className={s.tableWrap}>
           <div className={s.mobileList}>
             {products.map((product) => {
-              const isLowStock = product.currentStock <= product.reorderLevel;
+              const isLowStock = Number(product.currentStock) <= Number(product.reorderLevel);
               return (
                 <article key={`mobile-${product.id}`} className={s.mobileCard}>
                   <div className={s.mobileCardTop}>
@@ -693,7 +694,7 @@ export default function ProductsPage() {
             </thead>
             <tbody>
               {products.map((product) => {
-                const isLowStock = product.currentStock <= product.reorderLevel;
+                const isLowStock = Number(product.currentStock) <= Number(product.reorderLevel);
                 return (
                   <tr key={product.id} className={s.tr}>
                     <td className={s.td}>

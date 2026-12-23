@@ -105,8 +105,8 @@ export interface Product {
   category: string;
   subcategory?: string;
   isActive: boolean;
-  currentStock: number;
-  reorderLevel: number;
+  currentStock: number | string;
+  reorderLevel: number | string;
   companyId?: number | null;
   company?: Company | null;
   createdAt: string;
